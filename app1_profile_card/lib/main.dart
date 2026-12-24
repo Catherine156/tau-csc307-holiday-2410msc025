@@ -46,7 +46,13 @@ class _MyAppState extends State<MyApp> {
                 Text('Matric No: 24/10Msc025'),
                 Text('Department: Mathematics & Computing Sciences'),
                 Text('Level: 300'),
-                Text('Hi, I am Catherine, a computer science student at Thomas Adewumi University.'),
+              Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Hi, I am Catherine, a computer science student at Thomas Adewumi University.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
                 Card(
                   child: ListTile(
                     leading: Icon(Icons.email),
