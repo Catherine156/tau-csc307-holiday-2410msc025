@@ -38,7 +38,10 @@ class _MyAppState extends State<MyApp> {
             child: Column(
               children: [
                 CircleAvatar(radius: 50, backgroundImage: AssetImage('assets/me.jpeg')),
-                Text('Name: Falode Catherine'),
+                Text(
+                  'Name: Falode Catherine',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
                 Text('Matric No: 24/10Msc025'),
                 Text('Department: Mathematics & Computing Sciences'),
                 Text('Level: 300'),
