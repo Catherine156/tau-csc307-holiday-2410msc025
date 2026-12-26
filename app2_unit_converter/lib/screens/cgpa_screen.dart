@@ -60,6 +60,7 @@ class _CgpaScreenState extends State<CgpaScreen> {
           ),
           TextField(
             controller: unitController,
+            keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Course unit'),
           ),
           DropdownButton<String>(
@@ -93,3 +94,4 @@ class _CgpaScreenState extends State<CgpaScreen> {
     );
   }
 }
+
