@@ -75,6 +75,8 @@ class _CgpaScreenState extends State<CgpaScreen> {
             'GPA: ${gpa.toStringAsFixed(2)}',
             style: const TextStyle(fontSize: 22),
           ),
+
+          if (courses.isEmpty) const Text('No courses added yet'),
           for (final item in courses)
             Card(
               child: ListTile(
