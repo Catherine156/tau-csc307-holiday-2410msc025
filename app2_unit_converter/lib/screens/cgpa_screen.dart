@@ -13,6 +13,7 @@ class _CgpaScreenState extends State<CgpaScreen> {
   String grade = 'A';
   String message = '';
   final List<Map<String, dynamic>> courses = [];
+  final points = {'A': 5, 'B': 4, 'C': 3, 'D': 2, 'E': 1, 'F': 0};
 
   void addCourse() {
     final unit = int.tryParse(unitController.text);
@@ -25,6 +26,17 @@ class _CgpaScreenState extends State<CgpaScreen> {
         message = '';
       }
     });
+  }
+
+  double get gpa {
+    int totalUnits = 0;
+    int totalPoints = 0;
+    for (final item in courses) {
+      final int unit = item['unit'];
+      totalUnits += unit;
+      totalPoints += unit * points[item['grade']]!;
+    }
+    return totalUnits == 0 ? 0 : totalPoints / totalUnits;
   }
 
   @override
@@ -52,18 +64,26 @@ class _CgpaScreenState extends State<CgpaScreen> {
           ),
           DropdownButton<String>(
             value: grade,
-            items: ['A', 'B', 'C', 'D', 'E', 'F']
+            items: points.keys
                 .map((g) => DropdownMenuItem(value: g, child: Text(g)))
                 .toList(),
             onChanged: (value) => setState(() => grade = value!),
           ),
           ElevatedButton(onPressed: addCourse, child: const Text('Add course')),
           Text(message),
+          Text(
+            'GPA: ${gpa.toStringAsFixed(2)}',
+            style: const TextStyle(fontSize: 22),
+          ),
           for (final item in courses)
             Card(
               child: ListTile(
                 title: Text(item['course']),
                 subtitle: Text('Grade ${item['grade']}, ${item['unit']} units'),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete),
+                  onPressed: () => setState(() => courses.remove(item)),
+                ),
               ),
             ),
         ],
