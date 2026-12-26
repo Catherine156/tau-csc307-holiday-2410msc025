@@ -7,18 +7,53 @@ void main() => runApp(const MyApp());
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  // Keeps the page narrow and centred
+  Widget page(Widget child) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.indigo,
+          foregroundColor: Colors.white,
+          centerTitle: true,
+        ),
+        tabBarTheme: const TabBarThemeData(
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: Colors.white,
+        ),
+        inputDecorationTheme: const InputDecorationThemeData(
+          border: OutlineInputBorder(),
+          filled: true,
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.indigo,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(200, 48),
+          ),
+        ),
+      ),
       home: DefaultTabController(
         length: 2,
         child: Scaffold(
-          appBar: TabBarHeader(),
+          appBar: const TabBarHeader(),
           body: TabBarView(
             children: [
-              ConverterScreen(),
-              CgpaScreen(),
+              page(const ConverterScreen()),
+              page(const CgpaScreen()),
             ],
           ),
         ),
