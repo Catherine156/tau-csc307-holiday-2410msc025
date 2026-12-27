@@ -11,6 +11,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final List<Transaction> transactions = [];
+  String filter = 'All';
+
+  List<Transaction> get shown => transactions.where((t) {
+    if (filter == 'All') return true;
+    if (filter == 'Income') return t.isIncome;
+    if (filter == 'Expense') return !t.isIncome;
+    return t.category == filter;
+  }).toList();
 
   double total(bool isIncome) {
     double sum = 0;
@@ -21,6 +29,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String money(double amount) => '₦${amount.toStringAsFixed(2)}';
+
+  void delete(Transaction t) {
+    final index = transactions.indexOf(t);
+    setState(() => transactions.removeAt(index));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${t.title} deleted'),
+        persist: false,
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => setState(() => transactions.insert(index, t)),
+        ),
+      ),
+    );
+  }
 
   Future<void> openAddScreen() async {
     final result = await Navigator.push<Transaction>(
@@ -130,14 +153,33 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              if (transactions.isEmpty)
+              DropdownButton<String>(
+                isExpanded: true,
+                value: filter,
+                items: [
+                  'All', 'Income', 'Expense', 'Food', 'Transport', 'Data', 'Other'
+                ]
+                    .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+                    .toList(),
+                onChanged: (value) => setState(() => filter = value!),
+              ),
+              if (shown.isEmpty)
                 const Column(
                   children: [
                     Icon(Icons.receipt_long, size: 64, color: Colors.grey),
-                    Text('No transactions yet'),
+                    Text('No transactions to show'),
                   ],
                 ),
-              for (final t in transactions) transactionCard(t),
+              for (final t in shown)
+                Dismissible(
+                  key: ObjectKey(t),
+                  background: Container(
+                    color: Colors.red,
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (direction) => delete(t),
+                  child: transactionCard(t),
+                ),
             ],
           ),
         ),
