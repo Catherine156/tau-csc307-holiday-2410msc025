@@ -99,10 +99,68 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  // Everything above the list of transactions
+  Widget header() {
     final income = total(true);
     final expense = total(false);
+
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              colors: [Colors.teal, Colors.indigo],
+            ),
+          ),
+          child: Column(
+            children: [
+              const Text('Balance', style: TextStyle(color: Colors.white70)),
+              FittedBox(
+                child: Text(
+                  money(income - expense),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 36,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            smallCard('Income', income, Icons.arrow_downward, Colors.green),
+            smallCard('Expenses', expense, Icons.arrow_upward, Colors.red),
+          ],
+        ),
+        const SizedBox(height: 16),
+        DropdownButton<String>(
+          isExpanded: true,
+          value: filter,
+          items: ['All', 'Income', 'Expense', 'Food', 'Transport', 'Data', 'Other']
+              .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+              .toList(),
+          onChanged: (value) => setState(() => filter = value!),
+        ),
+        if (shown.isEmpty)
+          const Column(
+            children: [
+              Icon(Icons.receipt_long, size: 64, color: Colors.grey),
+              Text('No transactions to show'),
+            ],
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = shown;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Expense Tracker')),
@@ -115,72 +173,22 @@ class _HomeScreenState extends State<HomeScreen> {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: ListView(
+          child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: const LinearGradient(
-                    colors: [Colors.teal, Colors.indigo],
-                  ),
+            itemCount: list.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) return header();
+              final t = list[index - 1];
+              return Dismissible(
+                key: ObjectKey(t),
+                background: Container(
+                  color: Colors.red,
+                  child: const Icon(Icons.delete, color: Colors.white),
                 ),
-                child: Column(
-                  children: [
-                    const Text(
-                      'Balance',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                    FittedBox(
-                      child: Text(
-                        money(income - expense),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  smallCard('Income', income, Icons.arrow_downward, Colors.green),
-                  smallCard('Expenses', expense, Icons.arrow_upward, Colors.red),
-                ],
-              ),
-              const SizedBox(height: 16),
-              DropdownButton<String>(
-                isExpanded: true,
-                value: filter,
-                items: [
-                  'All', 'Income', 'Expense', 'Food', 'Transport', 'Data', 'Other'
-                ]
-                    .map((f) => DropdownMenuItem(value: f, child: Text(f)))
-                    .toList(),
-                onChanged: (value) => setState(() => filter = value!),
-              ),
-              if (shown.isEmpty)
-                const Column(
-                  children: [
-                    Icon(Icons.receipt_long, size: 64, color: Colors.grey),
-                    Text('No transactions to show'),
-                  ],
-                ),
-              for (final t in shown)
-                Dismissible(
-                  key: ObjectKey(t),
-                  background: Container(
-                    color: Colors.red,
-                    child: const Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (direction) => delete(t),
-                  child: transactionCard(t),
-                ),
-            ],
+                onDismissed: (direction) => delete(t),
+                child: transactionCard(t),
+              );
+            },
           ),
         ),
       ),
