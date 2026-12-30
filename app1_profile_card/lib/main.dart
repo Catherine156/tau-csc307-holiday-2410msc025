@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'screens/profile_screen.dart.';
+import 'screens/profile_screen.dart';
 
 void main() => runApp(const MyApp());
 
