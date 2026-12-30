@@ -39,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
         persist: false,
         action: SnackBarAction(
           label: 'Undo',
-          onPressed: () => setState(() => transactions.insert(index, t)),
+          onPressed: () => setState(() => transactions.insert(index.clamp(0, transactions.length), t)),
         ),
       ),
     );
